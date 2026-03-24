@@ -1,5 +1,7 @@
 import os
 import subprocess
+from google import genai
+from google.genai import types
 
 def run_python_file(working_directory, file_path, args=None):
   working_directory_abs = os.path.abspath(working_directory)
@@ -33,3 +35,27 @@ def run_python_file(working_directory, file_path, args=None):
       return f"STDOUT: {exit_code.stdout}\nSTDERR: {exit_code.stderr}"
   except Exception as e:
     return f"Error: executing Python file: {e}"
+  
+schema_run_python_file = types.FunctionDeclaration(
+  name="run_python_file",
+  description="Executes a specified Python file relative to the working directory with optional arguments, and returns the output or any errors",
+  parameters=types.Schema(
+      type=types.Type.OBJECT,
+      properties={
+          "working_directory": types.Schema(
+              type=types.Type.STRING,
+              description="Directory path to list files from, relative to the working directory",
+          ),
+          "file_path": types.Schema(
+              type=types.Type.STRING,
+              description="File path to execute, relative to the working directory",
+          ),
+          "args": types.Schema(
+              type=types.Type.ARRAY,
+              description="Optional arguments to pass to the Python file when executing",
+              items=types.Schema(type=types.Type.STRING),
+          ),
+      },
+      required=["file_path"],
+  ),
+)

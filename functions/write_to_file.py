@@ -1,4 +1,7 @@
 import os
+from google import genai
+from google.genai import types
+
 def write_file(working_directory, file_path, content):
   working_directory_abs = os.path.abspath(working_directory)
 
@@ -19,3 +22,25 @@ def write_file(working_directory, file_path, content):
 
   return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
 
+schema_get_files_info = types.FunctionDeclaration(
+    name="write_file",
+    description="Writes content to a specified file relative to the working directory, creating any necessary directories. Returns success message or error if the target is invalid.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "working_directory": types.Schema(
+                type=types.Type.STRING,
+                description="Directory path to list files from, relative to the working directory",
+            ), 
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="Content to write to the specified file",
+            ),
+            "file_path": types.Schema(
+              type=types.Type.STRING,
+              description="File path to write to, relative to the working directory",
+            ),
+        },
+        required=["file_path", "content"],
+    ),
+)
